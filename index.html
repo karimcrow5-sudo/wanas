@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>وَنَس — رفيقك الهادئ اليومي</title>
+  <meta name="description" content="مساحتك اليومية الهادئة للدعم الذاتي، تنظيم السلوك، واحة الهدوء السمعية والبصرية، وغرفة الفضفضة الصوتية." />
+  <meta name="theme-color" content="#4A7C6F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="وَنَس" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F7F4; --surface: #FFFFFF; --surface-soft: #EEF2ED; --border: #E2E8E0;
+      --primary: #4A7C6F; --primary-dark: #3A6459; --primary-soft: rgba(74,124,111,0.12);
+      --accent: #D99B66; --accent-soft: rgba(217,155,102,0.16);
+      --text: #2C3531; --text-muted: #65736D; --danger: #C85A53;
+      --shadow: 0 4px 18px rgba(44,53,49,0.05); --radius: 18px; --nav-h: 68px; --top-h: 60px;
+    }
+    [data-theme="dark"] {
+      --bg: #182026; --surface: #212C34; --surface-soft: #28353F; --border: #31414D;
+      --primary: #6BA395; --primary-dark: #558C7E; --primary-soft: rgba(107,163,149,0.16);
+      --accent: #E2A875; --accent-soft: rgba(226,168,117,0.16);
+      --text: #EDF2F0; --text-muted: #9CB0AA; --shadow: 0 6px 22px rgba(0,0,0,0.25);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      line-height: 1.65; min-height: 100%; overflow-x: hidden;
+    }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .app-shell {
+      max-width: 520px; margin: 0 auto; min-height: 100vh;
+      padding-top: calc(var(--top-h) + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px));
+    }
+    .topbar {
+      position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px;
+      height: calc(var(--top-h) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(145deg, #3A665B, #5A8D80);
+      display: grid; place-items: center; color: #F6F7F4; font-weight: 700; font-size: 16px;
+    }
+    .brand-title { font-weight: 700; font-size: 19px; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--surface);
+      border: 1px solid var(--border); display: grid; place-items: center; font-size: 17px;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+    }
+    .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-muted); font-size: 11.5px; font-weight: 500; }
+    .nav-item svg { width: 22px; height: 22px; stroke-width: 1.9; }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+    .nav-item.active .nav-pill { background: var(--primary-soft); }
+    .nav-pill { padding: 4px 14px; border-radius: 99px; display: grid; place-items: center; }
+    .tab-pane { display: none; padding: 14px 16px 24px; animation: fadeIn 0.2s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .card-warm { background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--accent-soft) 55%, var(--surface))); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+    .card-sage { background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--primary-soft) 75%, var(--surface))); border-color: color-mix(in srgb, var(--primary) 30%, var(--border)); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .card-sub { font-size: 13px; color: var(--text-muted); margin: 4px 0 12px; }
+    .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); }
+    .badge-warm { background: var(--accent-soft); color: #A66A36; }
+    [data-theme="dark"] .badge-warm { color: #F0BE8D; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 13px; font-size: 14px; font-weight: 600; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost { background: transparent; color: var(--primary); padding: 6px 8px; }
+    .btn-danger-soft { background: rgba(200,90,83,0.12); color: var(--danger); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; }
+    .input, .textarea, .select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 13px; padding: 11px 13px; font-size: 14px; outline: none; }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--primary); }
+    .textarea { min-height: 92px; resize: vertical; }
+    .label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 8px 13px; border-radius: 99px; font-size: 13px; font-weight: 500; background: var(--surface-soft); border: 1px solid var(--border); }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chip-warm.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .tool-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 12px; text-align: right; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow); }
+    .tool-icon { width: 38px; height: 38px; border-radius: 12px; background: var(--primary-soft); display: grid; place-items: center; font-size: 19px; }
+    .tool-icon.warm { background: var(--accent-soft); }
+    .tool-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
+    .tool-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.45; }
+    .install-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; background: var(--primary); color: #fff; border-radius: 15px; padding: 11px 14px; margin-bottom: 14px; }
+    .install-banner.show { display: flex; }
+    .quote-text { font-size: 15px; font-weight: 500; line-height: 1.75; margin: 6px 0 10px; }
+    .saying-box { background: color-mix(in srgb, var(--surface) 72%, var(--bg)); border-right: 3px solid var(--accent); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: var(--text-muted); font-style: italic; }
+    .energy-btn { padding: 11px 8px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface-soft); text-align: center; }
+    .energy-btn.active { border-color: var(--primary); background: var(--primary-soft); }
+    .energy-btn .e-emoji { font-size: 20px; display: block; margin-bottom: 3px; }
+    .energy-btn .e-lbl { font-size: 12px; font-weight: 700; display: block; }
+    .energy-btn .e-pct { font-size: 10.5px; color: var(--text-muted); }
+    .task-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 13px; margin-bottom: 8px; }
+    .task-item.done { opacity: 0.65; }
+    .task-item.done .task-text { text-decoration: line-through; }
+    .task-check { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--primary); display: grid; place-items: center; flex-shrink: 0; color: #fff; font-size: 13px; }
+    .task-item.done .task-check { background: var(--primary); }
+    .task-text { font-size: 13.5px; flex: 1; }
+    .mood-btn { padding: 10px 6px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface-soft); text-align: center; font-size: 12px; font-weight: 600; }
+    .mood-btn span { display: block; font-size: 20px; margin-bottom: 2px; }
+    .mood-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-soft); padding: 4px; border-radius: 14px; margin-bottom: 14px; }
+    .subtab { padding: 8px; border-radius: 11px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+    .subtab.active { background: var(--surface); color: var(--primary); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,22,20,0.56); backdrop-filter: blur(4px); z-index: 80; display: none; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 24px 24px 0 0; padding: 16px 16px calc(26px + env(safe-area-inset-bottom, 0px)); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); position: sticky; top: -16px; background: var(--bg); z-index: 5; padding-top: 4px; }
+    .modal-title { font-size: 17px; font-weight: 700; margin: 0; }
+    .overlay-screen { position: fixed; inset: 0; z-index: 120; background: var(--bg); display: none; overflow-y: auto; padding: 24px 18px 34px; }
+    .overlay-screen.open { display: flex; flex-direction: column; align-items: center; }
+    .overlay-inner { width: 100%; max-width: 460px; margin: auto; }
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 22px 0; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary); }
+    .pin-dot.filled { background: var(--primary); }
+    .pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 270px; margin: 0 auto; }
+    .pin-key { height: 58px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); font-size: 21px; font-weight: 600; display: grid; place-items: center; }
+    .oasis-wrap { position: relative; width: 100%; height: 300px; border-radius: 20px; overflow: hidden; background: #131D24; border: 1px solid var(--border); touch-action: none; }
+    .oasis-canvas { width: 100%; height: 100%; display: block; }
+    .oasis-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px; color: rgba(246,247,244,0.92); }
+    .oasis-phase { font-size: 18px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+    .oasis-hint { font-size: 12px; opacity: 0.78; background: rgba(19,29,36,0.55); padding: 4px 12px; border-radius: 99px; }
+    .mic-btn { width: 84px; height: 84px; border-radius: 50%; margin: 8px auto; background: linear-gradient(145deg, var(--primary), var(--primary-dark)); color: #fff; font-size: 32px; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(74,124,111,0.35); }
+    .mic-btn.recording { background: linear-gradient(145deg, #D9825B, #C85A53); animation: pulseMic 1.4s infinite; }
+    @keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(217,130,91,0.5); } 70% { box-shadow: 0 0 0 20px rgba(217,130,91,0); } 100% { box-shadow: 0 0 0 0 rgba(217,130,91,0); } }
+    .wave-bars { display: flex; align-items: center; justify-content: center; gap: 5px; height: 32px; margin: 8px 0; }
+    .wave-bar { width: 4px; height: 8px; border-radius: 99px; background: var(--primary); }
+    .wave-bars.active .wave-bar { animation: waveBounce 0.9s infinite ease-in-out; }
+    .wave-bar:nth-child(2) { animation-delay: 0.12s; } .wave-bar:nth-child(3) { animation-delay: 0.24s; } .wave-bar:nth-child(4) { animation-delay: 0.36s; } .wave-bar:nth-child(5) { animation-delay: 0.48s; }
+    @keyframes waveBounce { 0%,100% { height: 8px; } 50% { height: 28px; } }
+    .dissolve-anim { animation: dissolveOut 1.1s forwards ease-out; }
+    @keyframes dissolveOut { 0% { opacity: 1; filter: blur(0); } 100% { opacity: 0; filter: blur(10px); transform: translateY(-16px); } }
+    .cloud-stage { position: relative; height: 185px; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #27414C 0%, #4A7C6F 100%); display: grid; place-items: center; margin: 12px 0; }
+    .cloud-bubble { background: rgba(255,255,255,0.92); color: #2C3531; padding: 14px 20px; border-radius: 99px; max-width: 85%; text-align: center; font-size: 13.5px; font-weight: 600; }
+    .cloud-bubble.drifting { animation: driftAway 5.5s forwards ease-in-out; }
+    @keyframes driftAway { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(-150%,-45px) scale(0.75); opacity: 0; } }
+    .toast { position: fixed; bottom: calc(var(--nav-h) + 18px); left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 150; max-width: 90%; text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 12px 8px; text-align: center; }
+    .kpi-val { font-size: 21px; font-weight: 700; color: var(--primary); }
+    .kpi-lbl { font-size: 11px; color: var(--text-muted); }
+    .chart-canvas { width: 100%; height: 190px; display: block; }
+    .entry-item { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .entry-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    @media print {
+      .topbar, .bottom-nav, .no-print { display: none !important; }
+      .app-shell { padding: 0; max-width: 100%; }
+      .tab-pane { display: none !important; }
+      #tab-journey { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="onboardingScreen" class="overlay-screen">
+    <div class="overlay-inner">
+      <div style="text-align:center; margin-bottom:18px;">
+        <div class="brand-logo" style="width:64px; height:64px; font-size:28px; border-radius:20px; margin:0 auto 12px;">و</div>
+        <h1 style="margin:0; font-size:24px;">أهلاً بك في «وَنَس»</h1>
+        <p style="margin:6px 0 0; color:var(--text-muted); font-size:14px;">رفيقك الهادئ في الأيام الثقيلة والهادئة</p>
+      </div>
+      <div class="card">
+        <p style="margin-top:0; font-size:14px; font-weight:600;">مساحتك الآمنة.. قبل أن نبدأ:</p>
+        <div style="display:flex; flex-direction:column; gap:12px; font-size:13.5px;">
+          <div>🌿 <strong>دور التطبيق:</strong> «وَنَس» أداة دعم ذاتي وتنظيم يومي للمشاعر والسلوك فقط؛ لا يقدم تشخيصاً طبياً ولا يغني عن استشارة مختص عند الحاجة.</div>
+          <div>🔒 <strong>خصوصيتك أولاً:</strong> كل ما تكتبه أو تسجله صوتياً يُحفظ محلياً على هاتفك فقط، ولا يُرفع لأي خادم خارجي، ويمكنك مسحه في أي لحظة.</div>
+          <div>🤍 <strong>على مقاس طاقتك:</strong> لا توجد هنا سلاسل عقاب أو ضغط؛ خطوة صغيرة واحدة في وقتها تكفي.</div>
+        </div>
+        <label style="display:flex; align-items:flex-start; gap:10px; margin-top:16px; padding:12px; background:var(--surface-soft); border-radius:13px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="pactAgreeCheck" style="margin-top:4px; width:18px; height:18px; accent-color:var(--primary);" />
+          <span>أفهم أن «وَنَس» أداة دعم يومي ذاتي وليس بديلاً عن الرعاية الطبية المختصة.</span>
+        </label>
+        <div style="margin-top:14px;">
+          <label class="label" style="margin-top:0;">قفل اختياري برمز سري (4 أرقام) لحماية مفكرتك:</label>
+          <input type="password" inputmode="numeric" maxlength="4" id="onboardingPin" class="input" placeholder="اتركه فارغاً إن لم ترغب بقفل الآن" />
+        </div>
+        <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="completeOnboarding()">أوافق وأبدأ بهدوء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="checkinScreen" class="overlay-screen"><div class="overlay-inner"><div class="card" id="checkinCard"></div></div></div>
+
+  <div id="pinScreen" class="overlay-screen">
+    <div class="overlay-inner" style="text-align:center;">
+      <div class="brand-logo" style="width:56px; height:56px; font-size:24px; border-radius:18px; margin:0 auto 12px;">🔒</div>
+      <h2 style="margin:0; font-size:20px;">مساحتك الخاصة محمية</h2>
+      <p style="margin:6px 0 0; color:var(--text-muted); font-size:13.5px;" id="pinPromptText">أدخل رمزك السري المكون من 4 أرقام</p>
+      <div class="pin-dots" id="pinDots"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
+      <div class="pin-grid" id="pinGrid"></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">و</div>
+        <div><div class="brand-title">وَنَس</div><div class="brand-sub">رفيقك الهادئ اليومي</div></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+        <button class="icon-btn" onclick="openSettingsModal()">⚙️</button>
+      </div>
+    </header>
+
+    <main id="tab-today" class="tab-pane active">
+      <div id="installBanner" class="install-banner">
+        <div style="font-size:13px;"><strong>ثبّت «وَنَس» على شاشتك</strong><br /><span style="opacity:0.9; font-size:11.5px;">ليعمل بأيقونة مستقلة وبدون إنترنت</span></div>
+        <button class="btn btn-sm" style="background:#fff; color:var(--primary-dark);" onclick="triggerInstall()">تثبيت</button>
+      </div>
+
+      <section class="card card-warm">
+        <div class="card-header"><h2 class="card-title">✨ رسالة اليوم لك</h2><span class="badge badge-warm" id="dailyMsgTag">توازن هادئ</span></div>
+        <p class="quote-text" id="dailySupportText"></p>
+        <div class="saying-box" id="dailySayingText"></div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button class="btn btn-soft btn-sm" id="favQuoteBtn" onclick="toggleFavoriteQuote()">🤍 حفظ في المفضلة</button>
+          <button class="btn btn-soft btn-sm" onclick="nextDailyQuote()">🔄 تبديل الرسالة</button>
+        </div>
+      </section>
+
+      <section class="card card-sage" onclick="openToolModal('vent')" style="cursor:pointer;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:48px; height:48px; border-radius:15px; background:var(--primary); color:#fff; display:grid; place-items:center; font-size:22px; flex-shrink:0;">🎙️</div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:15.5px;">غرفة الفضفضة الصوتية</div>
+            <div style="font-size:12.5px; color:var(--text-muted);">اتكلم بصوتك براحتك.. هاسمعك وأقترحلك دعم هادي وتمرين يناسبك دلوقتي</div>
+          </div>
+          <span style="font-size:18px; color:var(--primary);">←</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">🔋 بطارية طاقتك اليوم</h2><span class="badge" id="energyBadge">اختر طاقتك</span></div>
+        <p class="card-sub" id="energyMsg">كيف حال طاقتك اليوم؟ اختر ما يصفك بصدق، وسنضبط خطوات اليوم على مقاسك.</p>
+        <div class="grid-3" style="margin-bottom:14px;">
+          <button class="energy-btn" id="e-low" onclick="setEnergy('low')"><span class="e-emoji">🪫</span><span class="e-lbl">منخفضة جداً</span><span class="e-pct">10–30%</span></button>
+          <button class="energy-btn" id="e-mid" onclick="setEnergy('mid')"><span class="e-emoji">🔋</span><span class="e-lbl">متوسطة</span><span class="e-pct">40–70%</span></button>
+          <button class="energy-btn" id="e-high" onclick="setEnergy('high')"><span class="e-emoji">⚡</span><span class="e-lbl">جيدة</span><span class="e-pct">80–100%</span></button>
+        </div>
+        <div id="tasksList"></div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <input id="customTaskInput" class="input" placeholder="أضف خطوة صغيرة من عندك..." />
+          <button class="btn btn-primary btn-sm" onclick="addCustomTask()">إضافة</button>
+        </div>
+        <p id="taskEncouragement" style="font-size:12.5px; color:var(--primary); font-weight:600; margin:10px 0 0; display:none;"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">🌤️ مزاجك الغالب الآن</h2><span class="badge" id="todayMoodBadge">لم يُسجَّل بعد</span></div>
+        <div class="grid-4">
+          <button class="mood-btn" id="m-1" onclick="setQuickMood(1)"><span>🌧️</span>ثقيل</button>
+          <button class="mood-btn" id="m-2" onclick="setQuickMood(2)"><span>🌥️</span>متقلب</button>
+          <button class="mood-btn" id="m-3" onclick="setQuickMood(3)"><span>🍃</span>هادئ</button>
+          <button class="mood-btn" id="m-4" onclick="setQuickMood(4)"><span>☀️</span>جيد</button>
+        </div>
+      </section>
+    </main>
+
+    <main id="tab-journal" class="tab-pane">
+      <div class="subtabs">
+        <button class="subtab active" id="jTab-worksheets" onclick="switchJournalSubtab('worksheets')">أوراق العمل (10)</button>
+        <button class="subtab" id="jTab-archive" onclick="switchJournalSubtab('archive')">سجلي والمفضلة</button>
+      </div>
+      <div id="journal-worksheets">
+        <div class="grid-2">
+          <button class="tool-tile" onclick="openToolModal('thoughts')"><div class="tool-icon">⚖️</div><div class="tool-name">ميزان الأفكار</div><div class="tool-desc">أعد وزن الفكرة المزعجة بـ 4 خطوات متوازنة (CBT)</div></button>
+          <button class="tool-tile" onclick="openToolModal('traps')"><div class="tool-icon">🧭</div><div class="tool-name">المصائد الذهنية</div><div class="tool-desc">اكشف الأفكار الخادعة وفكّكها بسؤال فوري (CBT)</div></button>
+          <button class="tool-tile" onclick="openToolModal('gratitude')"><div class="tool-icon warm">🌱</div><div class="tool-name">الامتنان الواقعي</div><div class="tool-desc">التقط تفصيلاً صغيراً حقيقياً مرّ اليوم بلا مثالية</div></button>
+          <button class="tool-tile" onclick="openToolModal('worry')"><div class="tool-icon">📦</div><div class="tool-name">صندوق تأجيل القلق</div><div class="tool-desc">أغلق على الفكرة الملحّة الآن ليرتاح ذهنك للنوم</div></button>
+          <button class="tool-tile" onclick="openToolModal('control')"><div class="tool-icon">🎯</div><div class="tool-name">دائرة التحكم</div><div class="tool-desc">افصل ما بيدك الآن عمّا هو خارج سيطرتك</div></button>
+          <button class="tool-tile" onclick="openToolModal('cloud')"><div class="tool-icon">☁️</div><div class="tool-name">السحابة العابرة</div><div class="tool-desc">فكّ الاندماج مع فكرة قاسية وشاهدها تبتعد (ACT)</div></button>
+          <button class="tool-tile" onclick="openToolModal('friend')"><div class="tool-icon warm">🤍</div><div class="tool-name">الصديق الحنون</div><div class="tool-desc">خفّف جلد الذات برسالة تكتبها لنفسك بلطف (CFT)</div></button>
+          <button class="tool-tile" onclick="openToolModal('dissolve')"><div class="tool-icon">🪶</div><div class="tool-name">تفريغ الذهن والتلاشي</div><div class="tool-desc">اكتب كل الضجيج ثم احفظه أو دعه يتلاشى فوراً</div></button>
+          <button class="tool-tile" onclick="openToolModal('values')"><div class="tool-icon">⭐</div><div class="tool-name">بوصلة القيم</div><div class="tool-desc">اختر أهم قيمك وخطوة صغيرة تنسجم معها (ACT)</div></button>
+          <button class="tool-tile" onclick="openToolModal('vent')"><div class="tool-icon warm">🎙️</div><div class="tool-name">غرفة الفضفضة</div><div class="tool-desc">فضفض بصوتك واحصل على رد دافئ وتمرين مناسب</div></button>
+        </div>
+      </div>
+      <div id="journal-archive" style="display:none;">
+        <div class="card"><div class="card-header"><h3 class="card-title">🤍 رسائلي المفضلة</h3></div><div id="favoritesList"></div></div>
+        <div class="card"><div class="card-header"><h3 class="card-title">📓 سجل أوراق العمل والفضفضة</h3></div><div id="entriesList"></div></div>
+      </div>
+    </main>
+
+    <main id="tab-tools" class="tab-pane">
+      <section class="card card-sage" onclick="openToolModal('oasis')" style="cursor:pointer;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:52px; height:52px; border-radius:16px; background:#1B343A; color:#F6F7F4; display:grid; place-items:center; font-size:24px; flex-shrink:0;">🌊</div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:16px;">واحة الهدوء السمعية والبصرية</div>
+            <div style="font-size:12.5px; color:var(--text-muted);">4 مشاهد تفاعلية (الماء، المطر الليلي، مسار التركيز، التنفس 4-4-6) + أصوات بدون إنترنت</div>
+          </div>
+          <span style="font-size:18px; color:var(--primary);">←</span>
+        </div>
+      </section>
+      <div class="grid-2">
+        <button class="tool-tile" onclick="openToolModal('grounding')"><div class="tool-icon">🌿</div><div class="tool-name">تهدئة العاصفة</div><div class="tool-desc">تأريض الحواس 5-4-3-2-1 للعودة للحظة (DBT)</div></button>
+        <button class="tool-tile" onclick="openToolModal('feelings')"><div class="tool-icon warm">🫧</div><div class="tool-name">تسمية الشعور</div><div class="tool-desc">مسح المشاعر ومكانها في الجسد وتحديد حاجتك</div></button>
+        <button class="tool-tile" onclick="openToolModal('body')"><div class="tool-icon">🌙</div><div class="tool-name">أساسيات الجسد والنوم</div><div class="tool-desc">تتبع النوم، الماء، الحركة، الشمس، والتواصل</div></button>
+        <button class="tool-tile" onclick="openToolModal('stop')"><div class="tool-icon">✋</div><div class="tool-name">زر التوقف الهادئ</div><div class="tool-desc">مهارة STOP في 30 ثانية قبل الاندفاع (DBT)</div></button>
+        <button class="tool-tile" onclick="openToolModal('pmr')"><div class="tool-icon">🧘</div><div class="tool-name">فكّ شدّ الجسد</div><div class="tool-desc">استرخاء عضلي موجه في دقيقتين لـ 4 مناطق</div></button>
+        <button class="tool-tile" onclick="openToolModal('opposite')"><div class="tool-icon warm">🔄</div><div class="tool-name">الخطوة المعاكسة</div><div class="tool-desc">اكسر دائرة الانعزال أو المماطلة بخطوة مصغّرة</div></button>
+        <button class="tool-tile" onclick="openToolModal('sayno')"><div class="tool-icon">🛡️</div><div class="tool-name">مساعد قول «لا»</div><div class="tool-desc">صياغات مهذبة وحازمة لحماية طاقتك بلا ذنب</div></button>
+        <button class="tool-tile" onclick="openToolModal('vent')"><div class="tool-icon warm">🎙️</div><div class="tool-name">غرفة الفضفضة</div><div class="tool-desc">سجّل صوتك أو اكتب وخذ رداً دافئاً بالعامية</div></button>
+      </div>
+    </main>
+
+    <main id="tab-journey" class="tab-pane">
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-val" id="kpiDays">0</div><div class="kpi-lbl">أيام مسجلة</div></div>
+        <div class="kpi-box"><div class="kpi-val" id="kpiTools">0</div><div class="kpi-lbl">تمارين محفوظة</div></div>
+        <div class="kpi-box"><div class="kpi-val" id="kpiMood">—</div><div class="kpi-lbl">متوسط المزاج</div></div>
+      </div>
+      <section class="card">
+        <div class="card-header"><h3 class="card-title">📈 مسار المزاج والطاقة (آخر 7 أيام)</h3></div>
+        <canvas id="journeyChart" class="chart-canvas"></canvas>
+        <div style="display:flex; gap:14px; justify-content:center; font-size:12px; color:var(--text-muted); margin-top:6px;">
+          <span>● <strong style="color:var(--primary);">المزاج</strong></span>
+          <span>● <strong style="color:var(--accent);">الطاقة</strong></span>
+        </div>
+      </section>
+      <section class="card"><div class="card-header"><h3 class="card-title">💡 اكتشافات وأنماطك</h3></div><div id="insightsList" style="display:flex; flex-direction:column; gap:8px; font-size:13.5px;"></div></section>
+      <section class="card no-print">
+        <div class="card-header"><h3 class="card-title">📄 مشاركة أو حفظ ملخص رحلتك</h3></div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-primary btn-sm" onclick="downloadSummaryTxt()">📥 تحميل ملخص نصي</button>
+          <button class="btn btn-soft btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+        </div>
+        <div style="display:flex; gap:8px; border-top:1px solid var(--border); padding-top:10px;">
+          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="loadDemoData()">🧪 معاينة بيانات تجريبية (7 أيام)</button>
+          <button class="btn btn-danger-soft btn-sm" onclick="clearDemoData()">مسح التجريبية</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-today" onclick="switchTab('today')"><span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span>اليوم</span></button>
+      <button class="nav-item" id="nav-journal" onclick="switchTab('journal')"><span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span>المفكرة</span></button>
+      <button class="nav-item" id="nav-tools" onclick="switchTab('tools')"><span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span><span>الأدوات</span></button>
+      <button class="nav-item" id="nav-journey" onclick="switchTab('journey')"><span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span>رحلتي</span></button>
+    </nav>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet">
+      <div class="modal-head"><h3 class="modal-title" id="modalTitle"></h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = 'wanas_app_data_v1';
+const defaultState = { onboarded:false, checkinDone:false, checkinScore:null, pin:'', theme:'light', quoteIndex:0, favorites:[], days:{}, entries:[], worryBox:[] };
+let state = loadState(), deferredInstallPrompt = null;
+
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); return r ? Object.assign(structuredClone(defaultState), JSON.parse(r)) : structuredClone(defaultState); }
+  catch (e) { return structuredClone(defaultState); }
+}
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function ensureToday() { const k = todayKey(); if (!state.days[k]) state.days[k] = { energy:null, mood:null, tasks:[], sleep:null, water:null, move:null, sun:null, conn:null, note:'' }; return state.days[k]; }
+function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 2700); }
+function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+const QUOTES_DB = {
+  low: [
+    { support:'أن تعترف بتعبك اليوم ليس ضعفاً، بل أصدق شكل للعناية بنفسك. لا بأس بيومٍ بطيء، وقيمتك لا تنقص حين تقل إنتاجيتك.', saying:'«القليل في وقت التعب كثير.. ورفقاً بنفسك، فإنّ المسافر الذي يُرهق راحلته لا يبلغ الدار.»' },
+    { support:'في الأيام الثقيلة، يكفي تماماً أن تعتني بالأساسيات الصغيرة: كوب ماء، نفس عميق، وراحة بلا شعور بالذنب.', saying:'«لا تُكلّف يومك ما لا يطيق؛ فإنّ للقلوب إقبالاً وإدباراً، فخُذها برفق.»' },
+    { support:'الراحة ليست مكافأة تأتي بعد الإنجاز فقط، بل هي حاجة إنسانية لتستعيد توازنك وتكمل طريقك.', saying:'«ما أُغلق بابُ طاقةٍ إلا ليذكّرك أن تستريح قليلاً قبل أن تواصل المسير.»' },
+    { support:'كونك هنا تحاول أن تعتني بنفسك ولو لدقيقتين هو بحد ذاته خطوة شجاعة تستحق التقدير.', saying:'«إنّ الله يحب الرفق في الأمر كله — وأولى الناس برفقك هو أنت.»' }
+  ],
+  tense: [
+    { support:'لست مطالباً بحل الأسبوع كله في هذه الساعة؛ يكفي أن تعتني بهذه الخطوة الواحدة التي بين يديك الآن.', saying:'«عِش في حدود يومك؛ فأمسُ قد مضى بما فيه، وغداً لم يأتِ بعد، وما تملكه حقاً هو هذه اللحظة.»' },
+    { support:'كثرة الأفكار المقلقة تعني أن عقلك يحاول حمايتك بطريقته، لكنه يحتاج إشارة هادئة منك بأن الوقت الآن للسكينة.', saying:'«ليس كل ما يدور في الخاطر واقعاً، فأغلب المخاوف تضيع حين نعود للحظتنا الحاضرة.»' },
+    { support:'تنفّس ببطء، وأرخِ كتفيك.. لست مضطراً للاستجابة لكل فكرة تمر برأسك الآن.', saying:'«الهدوء وسط الزحام قوة تُكتسب بالتدريب، وتبدأ دائماً بنفسٍ واحدٍ عميق.»' },
+    { support:'الأمواج المرتفعة تهدأ حتماً حين تتوقف عن مصارعتها وتسمح لنفسك بالثبات لدقائق.', saying:'«ما كان خارج يدك فاتركه يمضِ، ووجّه طاقتك لما تستطيع تغييره الآن فقط.»' }
+  ],
+  mid: [
+    { support:'البداية الصغيرة غير المثالية أقوى بكثير من الانتظار الطويل للحظة الكمال. خطوة واحدة تكفي لتحريك اليوم.', saying:'«القليل الدائم خيرٌ من الكثير المنقطع.. والمسافات تُقطع بالخطوات لا بالوثبات.»' },
+    { support:'التقدّم الحقيقي هادئ وغير استعراضي؛ مهمة صغيرة منجزة اليوم تصنع فرقاً أكبر مما تظن.', saying:'«لا تستصغر خطوةً تقرّبك مما يريحك، فكل طريق طويل بدأ بحركة بسيطة.»' },
+    { support:'إذا شعرت بالفتور، ابدأ بدقيقتين فقط؛ فالحركة البسيطة هي التي تجلب الرغبة، لا العكس.', saying:'«ابدأ بما تقدر عليه الآن، وستفتح لك الخطوة الأولى ما بعدها.»' },
+    { support:'يوم عادي هادئ هو نعمة كبيرة لا تحتاج إلى أحداث ضخمة لتشعر بقيمتها.', saying:'«في بساطة اليوم العادي تتسع المساحة للطمأنينة وإعادة الترتيب.»' }
+  ],
+  good: [
+    { support:'توقف لثوانٍ ولاحظ هذا الهدوء؛ فالتقاط اللحظات الجيدة بوعي يبني لك رصيداً نفسياً يسندك في الأيام الأثقل.', saying:'«الامتنان يحوّل ما نملك إلى كفاية، ويجعل من اليوم العادي مساحةً للطاقة والسكينة.»' },
+    { support:'استثمر هذه المساحة الجيدة في شيء يسعدك أو يقرّبك من قيمك، مع الحفاظ على لطفك وتوازنك.', saying:'«الخير الذي تزرعه في يومك الهادئ، تحصد ثمرته طمأنينةً في أيامك القادمة.»' },
+    { support:'شعور الارتياح اليوم يستحق أن تبتسم له بهدوء وتوثّق سببه في مفكرتك ليكون دليلك لاحقاً.', saying:'«من عرف ما يُصلح قلبه ويسعد يومه، أمسك بمفتاح التوازن في حياته.»' },
+    { support:'تذوّق تفاصيل يومك كما هي؛ كوب مشروبك، نسمة الهواء، ولحظة الصفاء التي تمر بها الآن.', saying:'«السعادة غالباً لا تُصنع في الأحداث الكبرى، بل تُلتقط في تفاصيل اليوم الصغيرة.»' }
+  ]
+};
+
+const ENERGY_PRESETS = {
+  low: { label:'طاقة منخفضة (10–30%)', msg:'يوم ثقيل — نكتفي بأبسط خطوة تحفظ توازنك الآن بلا أي ضغط.', tasks:['شرب كوب ماء ببطء','غسل الوجه بماء فاتر أو بارد','فتح الشباك واستنشاق الهواء لدقيقة'] },
+  mid: { label:'طاقة متوسطة (40–70%)', msg:'طاقة هادئة — ننجز خطوات خفيفة بلا استعجال.', tasks:['ترتيب جزء صغير واحد (السرير أو المكتب)','مشي هادئ لمدة 10 دقائق','تجهيز مشروب مريح'] },
+  high: { label:'طاقة جيدة (80–100%)', msg:'مساحة جيدة للحركة — استثمرها بلطف دون إرهاق نفسك.', tasks:['البدء في مهمة مؤجلة لمدة 15 دقيقة فقط','ممارسة نشاط تحبه أو هواية بسيطة','مشي أو حركة بدنية لمدة 20 دقيقة'] }
+};
+
+const CHECKIN_ITEMS = [
+  'قلة الرغبة أو الاستمتاع بفعل الأشياء التي تعتاد عليها.',
+  'الشعور بالضيق، أو الحزن، أو ثقل اليوم.',
+  'صعوبة في النوم أو تقطّعه، أو النوم لساعات أطول بكثير من المعتاد.',
+  'الشعور بالتعب المستمر أو انخفاض الطاقة حتى في المهام البسيطة.',
+  'ضعف الشهية أو الإفراط في الأكل بشكل غير معتاد.',
+  'الشعور بعدم الرضا عن نفسك، أو كثرة اللوم والشعور بالتقصير.',
+  'صعوبة في التركيز أثناء القراءة أو العمل أو متابعة الحديث.',
+  'بطء ملحوظ في الحركة أو الكلام، أو على العكس: توتر زائد وعدم قدرة على الاستقرار.'
+];
+
+function normAr(t) {
+  return String(t||'').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').toLowerCase();
+}
+
+const VENT_CATEGORIES = [
+  { name:'الأرق وتسارع الأفكار', phrases:['مش عارف انام','النوم طار','دماغي مش بتقف','دماغي هتنفجر','بفكر كتير','شايل هم','قلقان من بكره','تفكير زايد'], words:['ارق','سهران','قلقان','قلق','هاجس','بفكر','نوم'], reply:'واضح إن دماغك شغالة على آخرها دلوقتي ومحتاج فعلاً تفصل شوية. مش مطلوب منك تحل كل حاجة في اللحظة دي؛ خلينا نحط الأفكار دي على جنب بأمان ونهوّن الإيقاع عشان تعرف ترتاح.', p:{id:'worry',label:'📦 افتح صندوق تأجيل القلق'}, s:{id:'oasis',label:'🌧️ اسمع مطر ليلي هادي',scene:'rain',sound:'rain'} },
+  { name:'التوتر وضيق الصدر', phrases:['مش عارف اخد نفسي','صدري مقبوض','قلبي بيدق بسرعه','جسمي مشدود','مش علي بعضي','مش طايق نفسي'], words:['مخنوق','مخنوقه','متوتر','متوتره','توتر','خايف','خوف','اختناق','مضغوط'], reply:'إحساس الخنقة والشد ده تقيل ومزعج، بس جسمك دلوقتي في حالة شد مؤقتة وهتهدى. دقيقتين بس من التنفس البطيء أو فكّ الشد كفاية جداً عشان يطمنوا أعصابك ويريحوا صدرك.', p:{id:'oasis',label:'🌬️ ابدأ دائرة التنفس (4-4-6)',scene:'breath'}, s:{id:'grounding',label:'🌿 تهدئة العاصفة 5-4-3-2-1'} },
+  { name:'الإرهاق وانعدام الطاقة', phrases:['مفيش طاقه','مش قادر اتحرك','ماليش نفس','فاصل شحن','جسمي مكسر','مش قادر اعمل حاجه','فاضي من جوا'], words:['تعبان','تعبانه','هلكان','مطفي','ارهاق','خمول','فتور','فراغ','كسلان'], reply:'تعبك حقيقي ومفهوم جداً، طبيعي جداً بطاريتك تفصل لما تشيل فوق طاقتك. النهارده يوم الرفق بنفسك؛ كفاية خطوة صغيرة أوي أو حتى راحة من غير ما تحس بأي ذنب.', p:{id:'today_energy',label:'🔋 اضبط بطارية طاقتك الآن'}, s:{id:'body',label:'🌙 راجع أساسيات النوم والماء'} },
+  { name:'جلد الذات والشعور بالتقصير', phrases:['انا فاشل','كله بسببي','انا السبب','ضيعت وقتي','ماليش لازمه','بوظت الدنيا','بلوم نفسي','عمري ما هنجح'], words:['مقصر','مقصره','بندم','ندم','فشل','تقصير','عجز','غلطان'], reply:'الصوت اللي جواك قاسي عليك أوي دلوقتي، ومستحيل تكلم صاحبك القريب بالشدة دي. يوم صعب أو غلطة عدّت مش بيلغوا قيمتك ولا مجهودك؛ تعالى نهدي الصوت ده شوية بلطف.', p:{id:'friend',label:'🤍 جرب رسالة الصديق الحنون'}, s:{id:'cloud',label:'☁️ اترك الفكرة مع السحابة العابرة'} },
+  { name:'الغضب وضغط الشغل والناس', phrases:['دمي محروق','مش طايق حد','ضغط شغل','الناس بتستغلني','تعبت من المجاملات','مش عارف اقول لا','اعصابي بايظه'], words:['متعصب','متعصبه','هطق','مستفز','اتخانقت','غضب','انفعال','استفزاز','شغل'], reply:'حقك تماماً تتضايق لما تتحط تحت ضغط فوق طاقتك أو حد يتعدى حدودك. قبل ما تاخد أي رد فعل يتعبك أكتر، خلينا ناخد 30 ثانية نهدّي فيها ونفكر براحتنا.', p:{id:'stop',label:'✋ زر التوقف الهادئ (STOP)'}, s:{id:'sayno',label:'🛡️ مساعد قول «لا» بلطف'} },
+  { name:'الحزن والوحدة', phrases:['حاسس اني لوحدي','مفيش حد فاهمني','عايز اقفل علي نفسي','مش عايز اكلم حد','الدنيا ضيقه'], words:['حزين','حزينه','زعلان','زعلانه','مكتئب','بعيط','وحيد','حزن','وحده','عزله'], reply:'الحزن والوحدة مشاعر تقيلة بجد، وإنك طلّعت الكلام ده بصوتك دلوقتي خطوة شجاعة ومريحة. مش مطلوب منك تضحك غصب عنك، بس خطوة صغيرة دافية ممكن تخفف من تقل اللحظة دي شوية.', p:{id:'opposite',label:'🔄 جرب الخطوة المعاكسة المصغّرة'}, s:{id:'oasis',label:'🌊 استرح مع أمواج البحر الهادئة',scene:'water',sound:'ocean'} },
+  { name:'التشتت وتراكم المهام', phrases:['مش عارف ابدا منين','ورايا حاجات كتير','مش مركز','باجل كل حاجه','دماغي ساحت','مش عارف اقرر'], words:['تايه','مشتت','متلخبط','حيران','تشتت','حيره','تسويف','تراكم'], reply:'لما الدنيا بتتراكم كلها مرة واحدة، المخ بيقف من الزحمة مش من الكسل. تعالى نفضي الدوشة دي قدامنا ونختار حاجة واحدة بس في إيدك دلوقتي.', p:{id:'control',label:'🎯 رتب أفكارك في دائرة التحكم'}, s:{id:'dissolve',label:'🪶 تفريغ الذهن والتلاشي'} },
+  { name:'الهدوء والارتياح', phrases:['الحمد لله','يوم حلو','الدنيا تمام','خفيت شويه'], words:['مرتاح','مبسوط','هادي','انجزت','رايق','متفائل','فرحان','هدوء','امتنان'], reply:'حلو أوي إنك وقفت تسجّل اللحظة المريحة دي! لما بنلاحظ الأوقات الهادية وبنوثّقها بوعي، بتعمل لنا رصيد حلو بيسندنا في الأيام الأتقل.', p:{id:'gratitude',label:'🌱 احفظها في دفتر الامتنان'}, s:{id:'values',label:'⭐ استكشف بوصلة قيمك'} }
+];
+
+function analyzeVent(raw) {
+  const n = normAr(raw);
+  const sc = VENT_CATEGORIES.map(c => {
+    let pts = 0;
+    c.phrases.forEach(p => { if (n.includes(normAr(p))) pts += 3; });
+    c.words.forEach(w => { if (n.includes(normAr(w))) pts += 1; });
+    return { c, pts };
+  }).filter(x => x.pts > 0).sort((a,b) => b.pts - a.pts);
+  if (!sc.length) return { title:'مساحتك مسموعة بأمان', reply:'شكراً إنك طلّعت اللي جواك وما كتمتوش. مجرد إنك تحكي بصوتك أو تكتب بيخفف جزء كبير من تقل اللحظة. اختار اللي تحس إنه يريحك دلوقتي:', p:{id:'feelings',label:'🫧 سمّي شعورك بهدوء'}, s:{id:'oasis',label:'🌊 افتح واحة الهدوء',scene:'water',sound:'brown'} };
+  const t = sc[0].c, sec = sc[1] ? sc[1].c : null;
+  return { title: sec ? `${t.name} مع ${sec.name}` : t.name, reply: t.reply, p: t.p, s: sec ? sec.p : t.s };
+}
+
+function initApp() {
+  applyTheme();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById('installBanner').classList.add('show'); });
+  if (!state.onboarded) document.getElementById('onboardingScreen').classList.add('open');
+  else if (state.pin) openPinLock();
+  else if (!state.checkinDone) startCheckin();
+  renderToday(); renderJournalArchive(); renderJourney();
+}
+function triggerInstall() {
+  if (!deferredInstallPrompt) { showToast('من قائمة المتصفح بالأعلى اختر «تثبيت التطبيق»'); return; }
+  deferredInstallPrompt.prompt();
+  deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; document.getElementById('installBanner').classList.remove('show'); });
+}
+function applyTheme() { document.documentElement.setAttribute('data-theme', state.theme); document.getElementById('themeToggleBtn').textContent = state.theme==='dark'?'☀️':'🌙'; }
+function toggleTheme() { state.theme = state.theme==='dark'?'light':'dark'; saveState(); applyTheme(); renderJourneyChart(); }
+
+function completeOnboarding() {
+  if (!document.getElementById('pactAgreeCheck').checked) { showToast('يرجى تأكيد فهم دور التطبيق للمتابعة'); return; }
+  const p = document.getElementById('onboardingPin').value.trim();
+  if (p && !/^\d{4}$/.test(p)) { showToast('الرمز السري 4 أرقام فقط أو اتركه فارغاً'); return; }
+  state.pin = p; state.onboarded = true; saveState();
+  document.getElementById('onboardingScreen').classList.remove('open');
+  if (!state.checkinDone) startCheckin();
+}
+
+let enteredPin = '';
+function openPinLock() {
+  enteredPin = ''; updatePinDots();
+  const g = document.getElementById('pinGrid'); g.innerHTML = '';
+  ['1','2','3','4','5','6','7','8','9','مسح','0','⌫'].forEach(k => {
+    const b = document.createElement('button'); b.className = 'pin-key'; b.textContent = k;
+    b.onclick = () => {
+      if (k==='مسح') enteredPin=''; else if (k==='⌫') enteredPin=enteredPin.slice(0,-1); else if (enteredPin.length<4) enteredPin+=k;
+      updatePinDots();
+      if (enteredPin.length===4) {
+        if (enteredPin===state.pin) { document.getElementById('pinScreen').classList.remove('open'); if (!state.checkinDone) startCheckin();
