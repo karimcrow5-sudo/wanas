@@ -1,0 +1,39 @@
+{
+  "id": "./index.html",
+  "name": "وَنَس — رفيقك الهادئ اليومي",
+  "short_name": "وَنَس",
+  "description": "مساحتك اليومية الهادئة للدعم الذاتي، تنظيم السلوك، واحة الهدوء السمعية والبصرية، وغرفة الفضفضة الصوتية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F7F4",
+  "theme_color": "#4A7C6F",
+  "categories": [
+    "lifestyle",
+    "health",
+    "wellness"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
